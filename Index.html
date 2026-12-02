@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerador de Senhas</title>
+  <style>
+    body { font-family: sans-serif; background: #121212; color: #fff; display: flex; justify-content: center; padding: 20px; }
+    .app { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px; }
+    label { font-size: 13px; color: #aaa; margin-bottom: -8px; }
+    input[type="text"], input[type="password"], input[type="number"] {
+      padding: 12px; border-radius: 8px; border: 1px solid #333; background: #1e1e1e; color: #fff; font-size: 16px; width: 100%; box-sizing: border-box;
+    }
+    .linha-dupla { display: flex; gap: 10px; }
+    .campo-metade { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+    .opcoes { display: flex; justify-content: space-between; background: #1e1e1e; padding: 12px; border-radius: 8px; border: 1px solid #333; }
+    .opcoes label { margin: 0; color: #fff; font-size: 15px; display: flex; align-items: center; gap: 5px; cursor: pointer; }
+    button { padding: 14px; border-radius: 8px; border: none; background: #f5a623; color: #000; font-weight: bold; font-size: 16px; cursor: pointer; }
+    .resultado-box { display: flex; gap: 8px; }
+    #resultado { font-family: monospace; letter-spacing: 1px; background: #262626; border-color: #f5a623; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h2>Gerador de Senhas</h2>
+
+    <label>Site</label>
+    <input type="text" id="site" placeholder="Ex: google.com">
+
+    <label>Login</label>
+    <input type="text" id="login" placeholder="Ex: usuario@email.com">
+
+    <label>Senha Mestra</label>
+    <input type="password" id="mestra" placeholder="Sua senha secreta">
+
+    <div class="linha-dupla">
+      <div class="campo-metade">
+        <label>Comprimento</label>
+        <input type="number" id="comprimento" value="16" min="4" max="64">
+      </div>
+      <div class="campo-metade">
+        <label>Contador</label>
+        <input type="number" id="contador" value="1" min="1">
+      </div>
+    </div>
+
+    <div class="opcoes">
+      <label><input type="checkbox" id="maiusculas" checked> A-Z</label>
+      <label><input type="checkbox" id="minusculas" checked> a-z</label>
+      <label><input type="checkbox" id="numeros" checked> 0-9</label>
+      <label><input type="checkbox" id="simbolos" checked> !@#</label>
+    </div>
+
+    <button onclick="gerar()">Gerar Senha</button>
+
+    <label>Senha Gerada</label>
+    <div class="resultado-box">
+      <input type="text" id="resultado" readonly placeholder="A senha aparecerá aqui">
+      <button onclick="copiar()" style="width: auto; padding: 0 16px;">Copiar</button>
+    </div>
+  </div>
+
+  <script>
+    async function gerar() {
+      const site = document.getElementById("site").value.trim().toLowerCase();
+      const login = document.getElementById("login").value.trim();
+      const mestra = document.getElementById("mestra").value;
+      const comprimento = parseInt(document.getElementById("comprimento").value) || 16;
+      const contador = parseInt(document.getElementById("contador").value) || 1;
+
+      if (!site || !login || !mestra) return alert("Preencha Site, Login e Senha Mestra!");
+
+      let caracteres = "";
+      if (document.getElementById("maiusculas").checked) caracteres += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      if (document.getElementById("minusculas").checked) caracteres += "abcdefghijklmnopqrstuvwxyz";
+      if (document.getElementById("numeros").checked) caracteres += "0123456789";
+      if (document.getElementById("simbolos").checked) caracteres += "!@#$%&*_-+=";
+      if (!caracteres) return alert("Selecione pelo menos um tipo de caractere!");
+
+      const enc = new TextEncoder();
+      const salt = enc.encode(`${site}:${login}:${contador}`);
+      const chaveBase = await crypto.subtle.importKey("raw", enc.encode(mestra), "PBKDF2", false, ["deriveBits"]);
+      const bits = await crypto.subtle.deriveBits(
+        { name: "PBKDF2", salt: salt, iterations: 100000, hash: "SHA-256" },
+        chaveBase, comprimento * 8
+      );
+
+      const bytes = new Uint8Array(bits);
+      let senha = "";
+      for (let i = 0; i < comprimento; i++) {
+        senha += caracteres[bytes[i] % caracteres.length];
+      }
+
+      document.getElementById("resultado").value = senha;
+    }
+
+    function copiar() {
+      const campo = document.getElementById("resultado");
+      if (!campo.value) return;
+      navigator.clipboard.writeText(campo.value);
+      alert("Senha copiada!");
+    }
+  </script>
+</body>
+</html>
