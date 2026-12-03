@@ -46,6 +46,7 @@
     button { padding: 14px; border-radius: 8px; border: none; background: #f5a623; color: #000; font-weight: bold; font-size: 16px; cursor: pointer; }
     .resultado-box { display: flex; gap: 8px; }
     #resultado { font-family: monospace; letter-spacing: 1px; background: #262626; border-color: #f5a623; }
+    #btnOlho { background: #1e1e1e; color: #fff; border: 1px solid #333; width: auto; padding: 0 14px; font-size: 18px; }
   </style>
 </head>
 <body>
@@ -83,8 +84,9 @@
 
     <label>Senha Gerada</label>
     <div class="resultado-box">
-      <input type="text" id="resultado" readonly placeholder="A senha aparecerá aqui">
-      <button onclick="copiar()" style="width: auto; padding: 0 16px;">Copiar</button>
+      <input type="password" id="resultado" readonly placeholder="A senha aparecerá aqui">
+      <button type="button" id="btnOlho" onclick="alternarOlho()" title="Mostrar ou ocultar senha">👁️</button>
+      <button type="button" onclick="copiar()" style="width: auto; padding: 0 16px;">Copiar</button>
     </div>
   </div>
 
@@ -119,7 +121,22 @@
         senha += caracteres[bytes[i] % caracteres.length];
       }
 
-      document.getElementById("resultado").value = senha;
+      const campoResultado = document.getElementById("resultado");
+      campoResultado.value = senha;
+      campoResultado.type = "password";
+      document.getElementById("btnOlho").textContent = "👁️";
+    }
+
+    function alternarOlho() {
+      const campo = document.getElementById("resultado");
+      const btn = document.getElementById("btnOlho");
+      if (campo.type === "password") {
+        campo.type = "text";
+        btn.textContent = "🙈";
+      } else {
+        campo.type = "password";
+        btn.textContent = "👁️";
+      }
     }
 
     function copiar() {
