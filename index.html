@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Gerador de Senhas</title>
+  <link rel="manifest" href="manifest.json">
+  <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
   <style>
     body { font-family: sans-serif; background: #121212; color: #fff; display: flex; justify-content: center; padding: 20px; }
     .app { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px; }
