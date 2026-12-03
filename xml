@@ -17,3 +17,16 @@
     android:initialLayout="@layout/password_widget"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen" />
+<receiver
+    android:name=".PasswordWidgetProvider"
+    android:exported="true"
+    android:label="Gerador de senhas"
+    android:permission="android.permission.BIND_APPWIDGET">
+    <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+    </intent-filter>
+    <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/password_widget_info" />
+</receiver>
+
