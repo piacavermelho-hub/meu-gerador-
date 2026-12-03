@@ -1,5 +1,5 @@
-const CACHE = não 'senhas-v3';
-;
+const CACHE = 'senhas-v3';
+
 
 self.addEventListener('install', e => {
   self.skipWaiting();
