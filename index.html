@@ -47,6 +47,7 @@
     .resultado-box { display: flex; gap: 8px; }
     #resultado { font-family: monospace; letter-spacing: 1px; background: #262626; border-color: #f5a623; }
     #btnOlho { background: #1e1e1e; color: #fff; border: 1px solid #333; width: auto; padding: 0 14px; font-size: 18px; }
+    #btnCopiar { width: auto; padding: 0 16px; min-width: 95px; }
   </style>
 </head>
 <body>
@@ -86,11 +87,14 @@
     <div class="resultado-box">
       <input type="password" id="resultado" readonly placeholder="A senha aparecerá aqui">
       <button type="button" id="btnOlho" onclick="alternarOlho()" title="Mostrar ou ocultar senha">👁️</button>
-      <button type="button" onclick="copiar()" style="width: auto; padding: 0 16px;">Copiar</button>
+      <button type="button" id="btnCopiar" onclick="copiar()">Copiar</button>
     </div>
   </div>
 
   <script>
+    let timerLimpeza = null;
+    let intervaloContador = null;
+
     async function gerar() {
       const site = document.getElementById("site").value.trim().toLowerCase();
       const login = document.getElementById("login").value.trim();
@@ -141,9 +145,39 @@
 
     function copiar() {
       const campo = document.getElementById("resultado");
+      const btn = document.getElementById("btnCopiar");
       if (!campo.value) return;
+
       navigator.clipboard.writeText(campo.value);
-      alert("Senha copiada!");
+
+      clearTimeout(timerLimpeza);
+      clearInterval(intervaloContador);
+
+      let segundos = 30;
+      btn.textContent = `${segundos}s`;
+      btn.style.background = "#4caf50";
+      btn.style.color = "#fff";
+
+      intervaloContador = setInterval(() => {
+        segundos--;
+        if (segundos > 0) {
+          btn.textContent = `${segundos}s`;
+        }
+      }, 1000);
+
+      timerLimpeza = setTimeout(async () => {
+        clearInterval(intervaloContador);
+        try {
+          await navigator.clipboard.writeText(" ");
+        } catch (e) {}
+        btn.textContent = "Limpo!";
+        btn.style.background = "#333";
+        setTimeout(() => {
+          btn.textContent = "Copiar";
+          btn.style.background = "#f5a623";
+          btn.style.color = "#000";
+        }, 1500);
+      }, 30000);
     }
   </script>
 </body>
