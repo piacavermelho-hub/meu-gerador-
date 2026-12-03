@@ -4,8 +4,34 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Gerador de Senhas</title>
-  <link rel="manifest" href="manifest.json">
-  <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
+  <script>
+    const c = document.createElement('canvas');
+    c.width = c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#f5a623';
+    ctx.fillRect(0, 0, 512, 512);
+    ctx.fillStyle = '#121212';
+    ctx.font = 'bold 260px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🔑', 256, 275);
+
+    const manifest = {
+      name: "Meu Gerador de Senhas",
+      short_name: "Senhas",
+      start_url: location.href,
+      display: "standalone",
+      background_color: "#121212",
+      theme_color: "#121212",
+      icons: [{ src: c.toDataURL("image/png"), sizes: "512x512", type: "image/png" }]
+    };
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
+    document.head.appendChild(link);
+
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
   <style>
     body { font-family: sans-serif; background: #121212; color: #fff; display: flex; justify-content: center; padding: 20px; }
     .app { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px; }
