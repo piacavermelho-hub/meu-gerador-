@@ -15,7 +15,6 @@
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('🔑', 256, 275);
-
     const manifest = {
       name: "Meu Gerador de Senhas",
       short_name: "Senhas",
@@ -29,7 +28,6 @@
     link.rel = 'manifest';
     link.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
     document.head.appendChild(link);
-
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
   </script>
   <style>
@@ -139,37 +137,25 @@
         const mestra = document.getElementById("mestra").value;
         const comprimento = parseInt(document.getElementById("comprimento").value) || 16;
         const contador = parseInt(document.getElementById("contador").value) || 1;
-
         if (!site || !login || !mestra) return alert("Preencha Site, Login e Senha Mestra!");
-
         let caracteres = "";
         if (document.getElementById("maiusculas").checked) caracteres += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
         if (document.getElementById("minusculas").checked) caracteres += "abcdefghijklmnopqrstuvwxyz";
         if (document.getElementById("numeros").checked) caracteres += "0123456789";
         if (document.getElementById("simbolos").checked) caracteres += "!@#$%&*_-+=";
         if (!caracteres) return alert("Selecione pelo menos um tipo de caractere!");
-
         const enc = new TextEncoder();
         const salt = enc.encode(site + ":" + login + ":" + contador);
         const chaveBase = await crypto.subtle.importKey("raw", enc.encode(mestra), "PBKDF2", false, ["deriveBits"]);
-        const bits = await crypto.subtle.deriveBits(
-          { name: "PBKDF2", salt: salt, iterations: 100000, hash: "SHA-256" },
-          chaveBase, comprimento * 8
-        );
-
+        const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: salt, iterations: 100000, hash: "SHA-256" }, chaveBase, comprimento * 8);
         const bytes = new Uint8Array(bits);
         let senha = "";
-        for (let i = 0; i < comprimento; i++) {
-          senha += caracteres[bytes[i] % caracteres.length];
-        }
-
+        for (let i = 0; i < comprimento; i++) senha += caracteres[bytes[i] % caracteres.length];
         const campoResultado = document.getElementById("resultado");
         campoResultado.value = senha;
         campoResultado.type = "password";
         document.getElementById("btnOlho").textContent = "👁️";
-      } catch (e) {
-        alert("Erro: " + e.message);
-      }
+      } catch (e) { alert("Erro: " + e.message); }
     }
 
     function alternarOlho() {
@@ -190,14 +176,75 @@
       btn.textContent = segundos + "s";
       btn.style.background = "#4caf50";
       btn.style.color = "#fff";
-      intervaloContador = setInterval(() => {
-        segundos--;
-        if (segundos > 0) btn.textContent = segundos + "s";
-      }, 1000);
+      intervaloContador = setInterval(() => { segundos--; if (segundos > 0) btn.textContent = segundos + "s"; }, 1000);
       timerLimpeza = setTimeout(async () => {
         clearInterval(intervaloContador);
         try { await navigator.clipboard.writeText(" "); } catch (e) {}
         btn.textContent = "Limpo!";
         btn.style.background = "#333";
-        setTimeout(() => {
-          btn.textContent = "Copiar";
+        setTimeout(() => { btn.textContent = "Copiar"; btn.style.background = "#f5a623"; btn.style.color = "#000"; }, 1500);
+      }, 30000);
+    }
+
+    function salvarConfiguracao() {
+      const site = document.getElementById("site").value.trim().toLowerCase();
+      const login = document.getElementById("login").value.trim();
+      if (!site || !login) return alert("Preencha pelo menos o Site e o Login!");
+      const item = {
+        id: Date.now(), site: site, login: login,
+        comprimento: parseInt(document.getElementById("comprimento").value) || 16,
+        contador: parseInt(document.getElementById("contador").value) || 1,
+        maiusculas: document.getElementById("maiusculas").checked,
+        minusculas: document.getElementById("minusculas").checked,
+        numeros: document.getElementById("numeros").checked,
+        simbolos: document.getElementById("simbolos").checked
+      };
+      const lista = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      const idx = lista.findIndex(x => x.site === site && x.login === login);
+      if (idx >= 0) lista[idx] = item; else lista.unshift(item);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
+      const btn = document.getElementById("btnSalvar");
+      btn.textContent = "Salvo!";
+      setTimeout(() => { btn.textContent = "💾 Salvar nas Senhas"; }, 1500);
+    }
+
+    function renderizarSalvas() {
+      const container = document.getElementById("listaSalvas");
+      const lista = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      if (lista.length === 0) { container.innerHTML = '<div class="vazio-msg">Nenhuma senha salva ainda.</div>'; return; }
+      container.innerHTML = lista.map(item =>
+        '<div class="card-salvo"><div class="card-info" onclick="carregarItem(' + item.id + ')">' +
+        '<span class="card-site">' + item.site + '</span><span class="card-login">' + item.login + '</span>' +
+        '<span class="card-meta">Tam: ' + item.comprimento + ' | Cont: ' + item.contador + '</span></div>' +
+        '<div class="card-acoes"><button type="button" class="btn-acao-card btn-usar" onclick="carregarItem(' + item.id + ')">Usar</button>' +
+        '<button type="button" class="btn-acao-card btn-excluir" onclick="excluirItem(' + item.id + ')">Excluir</button></div></div>'
+      ).join("");
+    }
+
+    function carregarItem(id) {
+      const lista = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      const item = lista.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById("site").value = item.site;
+      document.getElementById("login").value = item.login;
+      document.getElementById("comprimento").value = item.comprimento;
+      document.getElementById("contador").value = item.contador;
+      document.getElementById("maiusculas").checked = item.maiusculas;
+      document.getElementById("minusculas").checked = item.minusculas;
+      document.getElementById("numeros").checked = item.numeros;
+      document.getElementById("simbolos").checked = item.simbolos;
+      document.getElementById("resultado").value = "";
+      mudarTela("gerar");
+      if (document.getElementById("mestra").value) gerar();
+      else document.getElementById("mestra").focus();
+    }
+
+    function excluirItem(id) {
+      if (!confirm("Remover este item?")) return;
+      let lista = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]").filter(x => x.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
+      renderizarSalvas();
+    }
+  </script>
+</body>
+</html>
