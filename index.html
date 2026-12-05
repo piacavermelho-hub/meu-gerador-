@@ -33,8 +33,19 @@
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
   </script>
   <style>
-    body { font-family: sans-serif; background: #121212; color: #fff; display: flex; justify-content: center; padding: 20px; }
+    body { 
+      font-family: sans-serif; 
+      background: #121212; 
+      color: #fff; 
+      display: flex; 
+      justify-content: center; 
+      padding: 20px 20px 90px 20px; /* Espaço extra embaixo para o menu fixo */
+      margin: 0;
+    }
     .app { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px; }
+    .tela { display: flex; flex-direction: column; gap: 12px; }
+    .oculta { display: none !important; }
+
     label { font-size: 13px; color: #aaa; margin-bottom: -8px; }
     input[type="text"], input[type="password"], input[type="number"] {
       padding: 12px; border-radius: 8px; border: 1px solid #333; background: #1e1e1e; color: #fff; font-size: 16px; width: 100%; box-sizing: border-box;
@@ -43,57 +54,163 @@
     .campo-metade { flex: 1; display: flex; flex-direction: column; gap: 10px; }
     .opcoes { display: flex; justify-content: space-between; background: #1e1e1e; padding: 12px; border-radius: 8px; border: 1px solid #333; }
     .opcoes label { margin: 0; color: #fff; font-size: 15px; display: flex; align-items: center; gap: 5px; cursor: pointer; }
+    
     button { padding: 14px; border-radius: 8px; border: none; background: #f5a623; color: #000; font-weight: bold; font-size: 16px; cursor: pointer; }
     .resultado-box { display: flex; gap: 8px; }
     #resultado { font-family: monospace; letter-spacing: 1px; background: #262626; border-color: #f5a623; }
     #btnOlho { background: #1e1e1e; color: #fff; border: 1px solid #333; width: auto; padding: 0 14px; font-size: 18px; }
     #btnCopiar { width: auto; padding: 0 16px; min-width: 95px; }
+    
+    #btnSalvar { background: #1e1e1e; color: #f5a623; border: 1px solid #f5a623; margin-top: 4px; }
+    #btnSalvar:active { background: #f5a623; color: #000; }
+
+    /* Estilos da Tela de Senhas Salvas */
+    .lista-salvas { display: flex; flex-direction: column; gap: 10px; }
+    .card-salvo {
+      background: #1e1e1e;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-info { display: flex; flex-direction: column; gap: 4px; overflow: hidden; cursor: pointer; flex: 1; }
+    .card-site { font-weight: bold; font-size: 16px; color: #f5a623; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-login { font-size: 14px; color: #ddd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-meta { font-size: 11px; color: #888; }
+    .card-acoes { display: flex; gap: 6px; }
+    .btn-acao-card { padding: 8px 10px; font-size: 13px; border-radius: 6px; }
+    .btn-usar { background: #f5a623; color: #000; }
+    .btn-excluir { background: #2a1a1a; color: #ff5252; border: 1px solid #522; }
+    .vazio-msg { text-align: center; color: #777; padding: 40px 10px; font-size: 14px; }
+
+    /* Barra de Navegação Inferior */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 68px;
+      background: #181818;
+      border-top: 1px solid #2c2c2c;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 100;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: #888;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: normal;
+      padding: 8px 20px;
+      flex: 1;
+      height: 100%;
+      border-radius: 0;
+    }
+    .nav-btn .icone { font-size: 20px; }
+    .nav-btn.ativo { color: #f5a623; font-weight: bold; }
   </style>
 </head>
 <body>
   <div class="app">
-    <h2>Gerador de Senhas</h2>
+    
+    <!-- TELA 1: GERADOR -->
+    <div id="tela-gerar" class="tela">
+      <h2>Gerador de Senhas</h2>
 
-    <label>Site</label>
-    <input type="text" id="site" placeholder="Ex: google.com">
+      <label>Site</label>
+      <input type="text" id="site" placeholder="Ex: google.com">
 
-    <label>Login</label>
-    <input type="text" id="login" placeholder="Ex: usuario@email.com">
+      <label>Login</label>
+      <input type="text" id="login" placeholder="Ex: usuario@email.com">
 
-    <label>Senha Mestra</label>
-    <input type="password" id="mestra" placeholder="Sua senha secreta">
+      <label>Senha Mestra</label>
+      <input type="password" id="mestra" placeholder="Sua senha secreta">
 
-    <div class="linha-dupla">
-      <div class="campo-metade">
-        <label>Comprimento</label>
-        <input type="number" id="comprimento" value="16" min="4" max="64">
+      <div class="linha-dupla">
+        <div class="campo-metade">
+          <label>Comprimento</label>
+          <input type="number" id="comprimento" value="16" min="4" max="64">
+        </div>
+        <div class="campo-metade">
+          <label>Contador</label>
+          <input type="number" id="contador" value="1" min="1">
+        </div>
       </div>
-      <div class="campo-metade">
-        <label>Contador</label>
-        <input type="number" id="contador" value="1" min="1">
+
+      <div class="opcoes">
+        <label><input type="checkbox" id="maiusculas" checked> A-Z</label>
+        <label><input type="checkbox" id="minusculas" checked> a-z</label>
+        <label><input type="checkbox" id="numeros" checked> 0-9</label>
+        <label><input type="checkbox" id="simbolos" checked> !@#</label>
       </div>
+
+      <button onclick="gerar()">Gerar Senha</button>
+
+      <label>Senha Gerada</label>
+      <div class="resultado-box">
+        <input type="password" id="resultado" readonly placeholder="A senha aparecerá aqui">
+        <button type="button" id="btnOlho" onclick="alternarOlho()" title="Mostrar ou ocultar senha">👁️</button>
+        <button type="button" id="btnCopiar" onclick="copiar()">Copiar</button>
+      </div>
+
+      <button type="button" id="btnSalvar" onclick="salvarConfiguracao()">💾 Salvar nas Senhas</button>
     </div>
 
-    <div class="opcoes">
-      <label><input type="checkbox" id="maiusculas" checked> A-Z</label>
-      <label><input type="checkbox" id="minusculas" checked> a-z</label>
-      <label><input type="checkbox" id="numeros" checked> 0-9</label>
-      <label><input type="checkbox" id="simbolos" checked> !@#</label>
+    <!-- TELA 2: SENHAS SALVAS -->
+    <div id="tela-salvas" class="tela oculta">
+      <h2>Senhas Salvas</h2>
+      <div id="listaSalvas" class="lista-salvas"></div>
     </div>
 
-    <button onclick="gerar()">Gerar Senha</button>
-
-    <label>Senha Gerada</label>
-    <div class="resultado-box">
-      <input type="password" id="resultado" readonly placeholder="A senha aparecerá aqui">
-      <button type="button" id="btnOlho" onclick="alternarOlho()" title="Mostrar ou ocultar senha">👁️</button>
-      <button type="button" id="btnCopiar" onclick="copiar()">Copiar</button>
-    </div>
   </div>
+
+  <!-- MENU DE NAVEGAÇÃO INFERIOR -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn ativo" id="nav-gerar" onclick="mudarTela('gerar')">
+      <span class="icone">🔑</span>
+      <span>Gerar</span>
+    </button>
+    <button type="button" class="nav-btn" id="nav-salvas" onclick="mudarTela('salvas')">
+      <span class="icone">🗄️</span>
+      <span>Senhas Salvas</span>
+    </button>
+  </nav>
 
   <script>
     let timerLimpeza = null;
     let intervaloContador = null;
+    const STORAGE_KEY = "meu_gerador_senhas_v1";
+
+    // Alterna entre as abas inferiores
+    function mudarTela(tela) {
+      const telaGerar = document.getElementById("tela-gerar");
+      const telaSalvas = document.getElementById("tela-salvas");
+      const navGerar = document.getElementById("nav-gerar");
+      const navSalvas = document.getElementById("nav-salvas");
+
+      if (tela === "gerar") {
+        telaGerar.classList.remove("oculta");
+        telaSalvas.classList.add("oculta");
+        navGerar.classList.add("ativo");
+        navSalvas.classList.remove("ativo");
+      } else {
+        telaGerar.classList.add("oculta");
+        telaSalvas.classList.remove("oculta");
+        navGerar.classList.remove("ativo");
+        navSalvas.classList.add("ativo");
+        renderizarSalvas();
+      }
+    }
 
     async function gerar() {
       const site = document.getElementById("site").value.trim().toLowerCase();
@@ -136,49 +253,3 @@
       const btn = document.getElementById("btnOlho");
       if (campo.type === "password") {
         campo.type = "text";
-        btn.textContent = "🙈";
-      } else {
-        campo.type = "password";
-        btn.textContent = "👁️";
-      }
-    }
-
-    function copiar() {
-      const campo = document.getElementById("resultado");
-      const btn = document.getElementById("btnCopiar");
-      if (!campo.value) return;
-
-      navigator.clipboard.writeText(campo.value);
-
-      clearTimeout(timerLimpeza);
-      clearInterval(intervaloContador);
-
-      let segundos = 30;
-      btn.textContent = `${segundos}s`;
-      btn.style.background = "#4caf50";
-      btn.style.color = "#fff";
-
-      intervaloContador = setInterval(() => {
-        segundos--;
-        if (segundos > 0) {
-          btn.textContent = `${segundos}s`;
-        }
-      }, 1000);
-
-      timerLimpeza = setTimeout(async () => {
-        clearInterval(intervaloContador);
-        try {
-          await navigator.clipboard.writeText(" ");
-        } catch (e) {}
-        btn.textContent = "Limpo!";
-        btn.style.background = "#333";
-        setTimeout(() => {
-          btn.textContent = "Copiar";
-          btn.style.background = "#f5a623";
-          btn.style.color = "#000";
-        }, 1500);
-      }, 30000);
-    }
-  </script>
-</body>
-</html>
