@@ -39,7 +39,7 @@
       color: #fff; 
       display: flex; 
       justify-content: center; 
-      padding: 20px 20px 90px 20px; /* Espaço extra embaixo para o menu fixo */
+      padding: 20px 20px 90px 20px;
       margin: 0;
     }
     .app { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px; }
@@ -154,7 +154,7 @@
         <label><input type="checkbox" id="simbolos" checked> !@#</label>
       </div>
 
-      <button onclick="gerar()">Gerar Senha</button>
+      <button type="button" onclick="gerar()">Gerar Senha</button>
 
       <label>Senha Gerada</label>
       <div class="resultado-box">
@@ -191,7 +191,6 @@
     let intervaloContador = null;
     const STORAGE_KEY = "meu_gerador_senhas_v1";
 
-    // Alterna entre as abas inferiores
     function mudarTela(tela) {
       const telaGerar = document.getElementById("tela-gerar");
       const telaSalvas = document.getElementById("tela-salvas");
@@ -213,43 +212,42 @@
     }
 
     async function gerar() {
-      const site = document.getElementById("site").value.trim().toLowerCase();
-      const login = document.getElementById("login").value.trim();
-      const mestra = document.getElementById("mestra").value;
-      const comprimento = parseInt(document.getElementById("comprimento").value) || 16;
-      const contador = parseInt(document.getElementById("contador").value) || 1;
+      try {
+        if (!window.crypto || !window.crypto.subtle) {
+          return alert("Erro: Abra o aplicativo pelo link seguro HTTPS (GitHub Pages) para gerar senhas.");
+        }
 
-      if (!site || !login || !mestra) return alert("Preencha Site, Login e Senha Mestra!");
+        const site = document.getElementById("site").value.trim().toLowerCase();
+        const login = document.getElementById("login").value.trim();
+        const mestra = document.getElementById("mestra").value;
+        const comprimento = parseInt(document.getElementById("comprimento").value) || 16;
+        const contador = parseInt(document.getElementById("contador").value) || 1;
 
-      let caracteres = "";
-      if (document.getElementById("maiusculas").checked) caracteres += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-      if (document.getElementById("minusculas").checked) caracteres += "abcdefghijklmnopqrstuvwxyz";
-      if (document.getElementById("numeros").checked) caracteres += "0123456789";
-      if (document.getElementById("simbolos").checked) caracteres += "!@#$%&*_-+=";
-      if (!caracteres) return alert("Selecione pelo menos um tipo de caractere!");
+        if (!site || !login || !mestra) return alert("Preencha Site, Login e Senha Mestra!");
 
-      const enc = new TextEncoder();
-      const salt = enc.encode(`${site}:${login}:${contador}`);
-      const chaveBase = await crypto.subtle.importKey("raw", enc.encode(mestra), "PBKDF2", false, ["deriveBits"]);
-      const bits = await crypto.subtle.deriveBits(
-        { name: "PBKDF2", salt: salt, iterations: 100000, hash: "SHA-256" },
-        chaveBase, comprimento * 8
-      );
+        let caracteres = "";
+        if (document.getElementById("maiusculas").checked) caracteres += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        if (document.getElementById("minusculas").checked) caracteres += "abcdefghijklmnopqrstuvwxyz";
+        if (document.getElementById("numeros").checked) caracteres += "0123456789";
+        if (document.getElementById("simbolos").checked) caracteres += "!@#$%&*_-+=";
+        if (!caracteres) return alert("Selecione pelo menos um tipo de caractere!");
 
-      const bytes = new Uint8Array(bits);
-      let senha = "";
-      for (let i = 0; i < comprimento; i++) {
-        senha += caracteres[bytes[i] % caracteres.length];
-      }
+        const enc = new TextEncoder();
+        const salt = enc.encode(`${site}:${login}:${contador}`);
+        const chaveBase = await crypto.subtle.importKey("raw", enc.encode(mestra), "PBKDF2", false, ["deriveBits"]);
+        const bits = await crypto.subtle.deriveBits(
+          { name: "PBKDF2", salt: salt, iterations: 100000, hash: "SHA-256" },
+          chaveBase, comprimento * 8
+        );
 
-      const campoResultado = document.getElementById("resultado");
-      campoResultado.value = senha;
-      campoResultado.type = "password";
-      document.getElementById("btnOlho").textContent = "👁️";
-    }
+        const bytes = new Uint8Array(bits);
+        let senha = "";
+        for (let i = 0; i < comprimento; i++) {
+          senha += caracteres[bytes[i] % caracteres.length];
+        }
 
-    function alternarOlho() {
-      const campo = document.getElementById("resultado");
-      const btn = document.getElementById("btnOlho");
-      if (campo.type === "password") {
-        campo.type = "text";
+        const campoResultado = document.getElementById("resultado");
+        campoResultado.value = senha;
+        campoResultado.type = "password";
+        document.getElementById("btnOlho").textContent = "👁️";
+      } catch (erro) {
