@@ -33,49 +33,25 @@
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
   </script>
   <style>
-    body { 
-      font-family: sans-serif; 
-      background: #121212; 
-      color: #fff; 
-      display: flex; 
-      justify-content: center; 
-      padding: 20px 20px 90px 20px;
-      margin: 0;
-    }
+    body { font-family: sans-serif; background: #121212; color: #fff; display: flex; justify-content: center; padding: 20px 20px 90px 20px; margin: 0; }
     .app { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px; }
     .tela { display: flex; flex-direction: column; gap: 12px; }
     .oculta { display: none !important; }
-
     label { font-size: 13px; color: #aaa; margin-bottom: -8px; }
-    input[type="text"], input[type="password"], input[type="number"] {
-      padding: 12px; border-radius: 8px; border: 1px solid #333; background: #1e1e1e; color: #fff; font-size: 16px; width: 100%; box-sizing: border-box;
-    }
+    input[type="text"], input[type="password"], input[type="number"] { padding: 12px; border-radius: 8px; border: 1px solid #333; background: #1e1e1e; color: #fff; font-size: 16px; width: 100%; box-sizing: border-box; }
     .linha-dupla { display: flex; gap: 10px; }
     .campo-metade { flex: 1; display: flex; flex-direction: column; gap: 10px; }
     .opcoes { display: flex; justify-content: space-between; background: #1e1e1e; padding: 12px; border-radius: 8px; border: 1px solid #333; }
     .opcoes label { margin: 0; color: #fff; font-size: 15px; display: flex; align-items: center; gap: 5px; cursor: pointer; }
-    
     button { padding: 14px; border-radius: 8px; border: none; background: #f5a623; color: #000; font-weight: bold; font-size: 16px; cursor: pointer; }
     .resultado-box { display: flex; gap: 8px; }
     #resultado { font-family: monospace; letter-spacing: 1px; background: #262626; border-color: #f5a623; }
     #btnOlho { background: #1e1e1e; color: #fff; border: 1px solid #333; width: auto; padding: 0 14px; font-size: 18px; }
     #btnCopiar { width: auto; padding: 0 16px; min-width: 95px; }
-    
     #btnSalvar { background: #1e1e1e; color: #f5a623; border: 1px solid #f5a623; margin-top: 4px; }
-    #btnSalvar:active { background: #f5a623; color: #000; }
-
-    /* Estilos da Tela de Senhas Salvas */
+    #statusMsg { font-size: 13px; color: #ff6b6b; text-align: center; min-height: 18px; }
     .lista-salvas { display: flex; flex-direction: column; gap: 10px; }
-    .card-salvo {
-      background: #1e1e1e;
-      border: 1px solid #333;
-      border-radius: 8px;
-      padding: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
+    .card-salvo { background: #1e1e1e; border: 1px solid #333; border-radius: 8px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .card-info { display: flex; flex-direction: column; gap: 4px; overflow: hidden; cursor: pointer; flex: 1; }
     .card-site { font-weight: bold; font-size: 16px; color: #f5a623; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .card-login { font-size: 14px; color: #ddd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -85,57 +61,22 @@
     .btn-usar { background: #f5a623; color: #000; }
     .btn-excluir { background: #2a1a1a; color: #ff5252; border: 1px solid #522; }
     .vazio-msg { text-align: center; color: #777; padding: 40px 10px; font-size: 14px; }
-
-    /* Barra de Navegação Inferior */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 68px;
-      background: #181818;
-      border-top: 1px solid #2c2c2c;
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      z-index: 100;
-    }
-    .nav-btn {
-      background: none;
-      border: none;
-      color: #888;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      font-size: 12px;
-      font-weight: normal;
-      padding: 8px 20px;
-      flex: 1;
-      height: 100%;
-      border-radius: 0;
-    }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 68px; background: #181818; border-top: 1px solid #2c2c2c; display: flex; justify-content: space-around; align-items: center; z-index: 100; }
+    .nav-btn { background: none; border: none; color: #888; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; padding: 8px 20px; flex: 1; height: 100%; border-radius: 0; }
     .nav-btn .icone { font-size: 20px; }
     .nav-btn.ativo { color: #f5a623; font-weight: bold; }
   </style>
 </head>
 <body>
   <div class="app">
-    
-    <!-- TELA 1: GERADOR -->
     <div id="tela-gerar" class="tela">
       <h2>Gerador de Senhas</h2>
-
       <label>Site</label>
       <input type="text" id="site" placeholder="Ex: google.com">
-
       <label>Login</label>
       <input type="text" id="login" placeholder="Ex: usuario@email.com">
-
       <label>Senha Mestra</label>
       <input type="password" id="mestra" placeholder="Sua senha secreta">
-
       <div class="linha-dupla">
         <div class="campo-metade">
           <label>Comprimento</label>
@@ -146,35 +87,29 @@
           <input type="number" id="contador" value="1" min="1">
         </div>
       </div>
-
       <div class="opcoes">
         <label><input type="checkbox" id="maiusculas" checked> A-Z</label>
         <label><input type="checkbox" id="minusculas" checked> a-z</label>
         <label><input type="checkbox" id="numeros" checked> 0-9</label>
         <label><input type="checkbox" id="simbolos" checked> !@#</label>
       </div>
-
-      <button type="button" onclick="gerar()">Gerar Senha</button>
-
+      <button type="button" id="btnGerar">Gerar Senha</button>
+      <div id="statusMsg"></div>
       <label>Senha Gerada</label>
       <div class="resultado-box">
         <input type="password" id="resultado" readonly placeholder="A senha aparecerá aqui">
-        <button type="button" id="btnOlho" onclick="alternarOlho()" title="Mostrar ou ocultar senha">👁️</button>
+        <button type="button" id="btnOlho" onclick="alternarOlho()">👁️</button>
         <button type="button" id="btnCopiar" onclick="copiar()">Copiar</button>
       </div>
-
       <button type="button" id="btnSalvar" onclick="salvarConfiguracao()">💾 Salvar nas Senhas</button>
     </div>
 
-    <!-- TELA 2: SENHAS SALVAS -->
     <div id="tela-salvas" class="tela oculta">
       <h2>Senhas Salvas</h2>
       <div id="listaSalvas" class="lista-salvas"></div>
     </div>
-
   </div>
 
-  <!-- MENU DE NAVEGAÇÃO INFERIOR -->
   <nav class="bottom-nav">
     <button type="button" class="nav-btn ativo" id="nav-gerar" onclick="mudarTela('gerar')">
       <span class="icone">🔑</span>
@@ -192,45 +127,45 @@
     const STORAGE_KEY = "meu_gerador_senhas_v1";
 
     function mudarTela(tela) {
-      const telaGerar = document.getElementById("tela-gerar");
-      const telaSalvas = document.getElementById("tela-salvas");
-      const navGerar = document.getElementById("nav-gerar");
-      const navSalvas = document.getElementById("nav-salvas");
-
-      if (tela === "gerar") {
-        telaGerar.classList.remove("oculta");
-        telaSalvas.classList.add("oculta");
-        navGerar.classList.add("ativo");
-        navSalvas.classList.remove("ativo");
-      } else {
-        telaGerar.classList.add("oculta");
-        telaSalvas.classList.remove("oculta");
-        navGerar.classList.remove("ativo");
-        navSalvas.classList.add("ativo");
-        renderizarSalvas();
-      }
+      document.getElementById("tela-gerar").classList.toggle("oculta", tela !== "gerar");
+      document.getElementById("tela-salvas").classList.toggle("oculta", tela === "gerar");
+      document.getElementById("nav-gerar").classList.toggle("ativo", tela === "gerar");
+      document.getElementById("nav-salvas").classList.toggle("ativo", tela !== "gerar");
+      if (tela !== "gerar") renderizarSalvas();
     }
 
     async function gerar() {
-      try {
-        if (!window.crypto || !window.crypto.subtle) {
-          return alert("Erro: Abra o aplicativo pelo link seguro HTTPS (GitHub Pages) para gerar senhas.");
-        }
+      const status = document.getElementById("statusMsg");
+      status.style.color = "#f5a623";
+      status.textContent = "Calculando senha...";
 
+      try {
         const site = document.getElementById("site").value.trim().toLowerCase();
         const login = document.getElementById("login").value.trim();
         const mestra = document.getElementById("mestra").value;
         const comprimento = parseInt(document.getElementById("comprimento").value) || 16;
         const contador = parseInt(document.getElementById("contador").value) || 1;
 
-        if (!site || !login || !mestra) return alert("Preencha Site, Login e Senha Mestra!");
+        if (!site || !login || !mestra) {
+          status.style.color = "#ff6b6b";
+          status.textContent = "Preencha Site, Login e Senha Mestra!";
+          return;
+        }
 
         let caracteres = "";
         if (document.getElementById("maiusculas").checked) caracteres += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
         if (document.getElementById("minusculas").checked) caracteres += "abcdefghijklmnopqrstuvwxyz";
         if (document.getElementById("numeros").checked) caracteres += "0123456789";
         if (document.getElementById("simbolos").checked) caracteres += "!@#$%&*_-+=";
-        if (!caracteres) return alert("Selecione pelo menos um tipo de caractere!");
+        if (!caracteres) {
+          status.style.color = "#ff6b6b";
+          status.textContent = "Selecione pelo menos um tipo de caractere!";
+          return;
+        }
+
+        if (!window.crypto || !window.crypto.subtle) {
+          throw new Error("Navegador bloqueou criptografia (abra via HTTPS)");
+        }
 
         const enc = new TextEncoder();
         const salt = enc.encode(`${site}:${login}:${contador}`);
@@ -250,4 +185,17 @@
         campoResultado.value = senha;
         campoResultado.type = "password";
         document.getElementById("btnOlho").textContent = "👁️";
+        
+        status.style.color = "#4caf50";
+        status.textContent = "Senha gerada com sucesso!";
       } catch (erro) {
+        status.style.color = "#ff6b6b";
+        status.textContent = "Erro: " + erro.message;
+      }
+    }
+
+    document.getElementById("btnGerar").addEventListener("click", gerar);
+
+    function alternarOlho() {
+      const campo = document.getElementById("resultado");
+      const btn = document.getElementById("btnOlho");
