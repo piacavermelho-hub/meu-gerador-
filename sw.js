@@ -1,4 +1,4 @@
-const CACHE =  'senhas-v6';
+const CACHE =  'senhas-v7';
 
 
 self.addEventListener('install', e => {
