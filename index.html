@@ -49,12 +49,11 @@
     #btnOlho { background: #1e1e1e; color: #fff; border: 1px solid #333; width: auto; padding: 0 14px; font-size: 18px; }
     #btnCopiar { width: auto; padding: 0 16px; min-width: 95px; }
     #btnSalvar { background: #1e1e1e; color: #f5a623; border: 1px solid #f5a623; margin-top: 4px; }
-    #statusMsg { font-size: 13px; color: #ff6b6b; text-align: center; min-height: 18px; }
     .lista-salvas { display: flex; flex-direction: column; gap: 10px; }
     .card-salvo { background: #1e1e1e; border: 1px solid #333; border-radius: 8px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .card-info { display: flex; flex-direction: column; gap: 4px; overflow: hidden; cursor: pointer; flex: 1; }
-    .card-site { font-weight: bold; font-size: 16px; color: #f5a623; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .card-login { font-size: 14px; color: #ddd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-site { font-weight: bold; font-size: 16px; color: #f5a623; }
+    .card-login { font-size: 14px; color: #ddd; }
     .card-meta { font-size: 11px; color: #888; }
     .card-acoes { display: flex; gap: 6px; }
     .btn-acao-card { padding: 8px 10px; font-size: 13px; border-radius: 6px; }
@@ -93,8 +92,7 @@
         <label><input type="checkbox" id="numeros" checked> 0-9</label>
         <label><input type="checkbox" id="simbolos" checked> !@#</label>
       </div>
-      <button type="button" id="btnGerar">Gerar Senha</button>
-      <div id="statusMsg"></div>
+      <button type="button" onclick="gerar()">Gerar Senha</button>
       <label>Senha Gerada</label>
       <div class="resultado-box">
         <input type="password" id="resultado" readonly placeholder="A senha aparecerá aqui">
@@ -135,10 +133,6 @@
     }
 
     async function gerar() {
-      const status = document.getElementById("statusMsg");
-      status.style.color = "#f5a623";
-      status.textContent = "Calculando senha...";
-
       try {
         const site = document.getElementById("site").value.trim().toLowerCase();
         const login = document.getElementById("login").value.trim();
@@ -146,29 +140,17 @@
         const comprimento = parseInt(document.getElementById("comprimento").value) || 16;
         const contador = parseInt(document.getElementById("contador").value) || 1;
 
-        if (!site || !login || !mestra) {
-          status.style.color = "#ff6b6b";
-          status.textContent = "Preencha Site, Login e Senha Mestra!";
-          return;
-        }
+        if (!site || !login || !mestra) return alert("Preencha Site, Login e Senha Mestra!");
 
         let caracteres = "";
         if (document.getElementById("maiusculas").checked) caracteres += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
         if (document.getElementById("minusculas").checked) caracteres += "abcdefghijklmnopqrstuvwxyz";
         if (document.getElementById("numeros").checked) caracteres += "0123456789";
         if (document.getElementById("simbolos").checked) caracteres += "!@#$%&*_-+=";
-        if (!caracteres) {
-          status.style.color = "#ff6b6b";
-          status.textContent = "Selecione pelo menos um tipo de caractere!";
-          return;
-        }
-
-        if (!window.crypto || !window.crypto.subtle) {
-          throw new Error("Navegador bloqueou criptografia (abra via HTTPS)");
-        }
+        if (!caracteres) return alert("Selecione pelo menos um tipo de caractere!");
 
         const enc = new TextEncoder();
-        const salt = enc.encode(`${site}:${login}:${contador}`);
+        const salt = enc.encode(site + ":" + login + ":" + contador);
         const chaveBase = await crypto.subtle.importKey("raw", enc.encode(mestra), "PBKDF2", false, ["deriveBits"]);
         const bits = await crypto.subtle.deriveBits(
           { name: "PBKDF2", salt: salt, iterations: 100000, hash: "SHA-256" },
@@ -185,17 +167,37 @@
         campoResultado.value = senha;
         campoResultado.type = "password";
         document.getElementById("btnOlho").textContent = "👁️";
-        
-        status.style.color = "#4caf50";
-        status.textContent = "Senha gerada com sucesso!";
-      } catch (erro) {
-        status.style.color = "#ff6b6b";
-        status.textContent = "Erro: " + erro.message;
+      } catch (e) {
+        alert("Erro: " + e.message);
       }
     }
-
-    document.getElementById("btnGerar").addEventListener("click", gerar);
 
     function alternarOlho() {
       const campo = document.getElementById("resultado");
       const btn = document.getElementById("btnOlho");
+      campo.type = campo.type === "password" ? "text" : "password";
+      btn.textContent = campo.type === "password" ? "👁️" : "🙈";
+    }
+
+    function copiar() {
+      const campo = document.getElementById("resultado");
+      const btn = document.getElementById("btnCopiar");
+      if (!campo.value) return;
+      navigator.clipboard.writeText(campo.value);
+      clearTimeout(timerLimpeza);
+      clearInterval(intervaloContador);
+      let segundos = 30;
+      btn.textContent = segundos + "s";
+      btn.style.background = "#4caf50";
+      btn.style.color = "#fff";
+      intervaloContador = setInterval(() => {
+        segundos--;
+        if (segundos > 0) btn.textContent = segundos + "s";
+      }, 1000);
+      timerLimpeza = setTimeout(async () => {
+        clearInterval(intervaloContador);
+        try { await navigator.clipboard.writeText(" "); } catch (e) {}
+        btn.textContent = "Limpo!";
+        btn.style.background = "#333";
+        setTimeout(() => {
+          btn.textContent = "Copiar";
